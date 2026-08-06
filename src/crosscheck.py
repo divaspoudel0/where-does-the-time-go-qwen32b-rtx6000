@@ -2,6 +2,8 @@
 
 def manual_loop(model, tokenizer, prompt_len, n_new, device):
     import time
+    import torch
+    from src import workloads
     special = set(tokenizer.all_special_ids) if hasattr(tokenizer, "all_special_ids") else set()
     vocab = tokenizer.vocab_size
     ids = workloads.make_input_ids(vocab, prompt_len, seed=42, special_token_ids=special)

@@ -7,7 +7,7 @@
 - AWQ 4-bit weights loaded via the model's quantization config.
 
 ## Model
-- `Qwen/Qwen2.5-72B-Instruct-AWQ` (default; override with `MODEL_ID`).
+- `Qwen/Qwen2.5-32B-Instruct` (default; override with `MODEL_ID`).
 - Layer count, KV head count, head dim read from `config.json` at runtime for theoretical KV.
 
 ## Inputs
@@ -37,7 +37,7 @@
 - `2 * num_layers * num_key_value_heads * head_dim * bytes_per_element` per token.
 
 ## Repeats
-- 3 warm-up runs discarded, then 10 timed repeats (5 for slowest settings, stated in README).
+- 3 warm-up runs discarded, then 2-3 timed repeats (runtime-limited; stated per table).
 - Report median, min, max, IQR, and 95% bootstrap CI of median (10,000 resamples, fixed seed).
 
 ## Isolation

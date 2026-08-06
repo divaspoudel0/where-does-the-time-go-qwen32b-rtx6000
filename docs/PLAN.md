@@ -2,7 +2,7 @@
 
 ## Target
 - GPU: NVIDIA RTX Pro 6000 Blackwell (~96 GB).
-- Model: Qwen/Qwen2.5-72B-Instruct-AWQ (override via MODEL_ID).
+- Model: Qwen/Qwen2.5-32B-Instruct (override via MODEL_ID).
 - Dtype: bfloat16 (override via TORCH_DTYPE).
 
 ## Phases

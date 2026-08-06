@@ -9,7 +9,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 def load_model(model_id=None, dtype=None, device_map="auto"):
     """Load model + tokenizer. Returns (model, tokenizer)."""
     if model_id is None:
-        model_id = os.environ.get("MODEL_ID", "Qwen/Qwen2.5-72B-Instruct-AWQ")
+        model_id = os.environ.get("MODEL_ID", "Qwen/Qwen2.5-32B-Instruct")
     if dtype is None:
         dtype_str = os.environ.get("TORCH_DTYPE", "bfloat16")
         dtype = {"float16": torch.float16, "bfloat16": torch.bfloat16,
