@@ -51,10 +51,19 @@ def collect():
         info["ram_bytes"] = None
     # nvidia-smi
     info["nvidia_smi"] = run_cmd("nvidia-smi")
-    # clocks/temp snapshot
-    info["nvidia_smi_query"] = run_cmd(
-        "nvidia-smi --query-gpu=name,driver_version,cuda_version,memory.total,memory.used,"
-        "clocks.sm,clocks.mem,temperature.gpu,power.limit --format=csv")
+    # clocks/temp snapshot via pynvml (nvidia-smi query syntax varies by driver)
+    snap = None
+    try:
+        import pynvml
+        pynvml.nvmlInit()
+        h = pynvml.nvmlDeviceGetHandleByIndex(0)
+        snap = {"sm_clock_mhz": pynvml.nvmlDeviceGetClockInfo(h, pynvml.NVML_CLOCK_SM),
+                "mem_clock_mhz": pynvml.nvmlDeviceGetClockInfo(h, pynvml.NVML_CLOCK_MEM),
+                "temp_c": pynvml.nvmlDeviceGetTemperature(h, pynvml.NVML_TEMPERATURE_GPU)}
+        pynvml.nvmlShutdown()
+    except Exception as e:
+        snap = {"error": str(e)}
+    info["gpu_snapshot"] = snap
     return info
 
 

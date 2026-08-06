@@ -48,7 +48,7 @@ def main():
             # warmup
             for _ in range(args.warmup):
                 try:
-                    gk = dict(input_ids=batch, do_sample=False, use_cache=True,
+                    gk = dict(input_ids=batch, attention_mask=torch.ones_like(batch), do_sample=False, use_cache=True,
                               min_new_tokens=args.new_tokens, max_new_tokens=args.new_tokens,
                               pad_token_id=tokenizer.eos_token_id)
                     with torch.inference_mode():
@@ -64,7 +64,7 @@ def main():
                 if torch.cuda.is_available():
                     torch.cuda.empty_cache()
                 try:
-                    gk = dict(input_ids=batch, do_sample=False, use_cache=True,
+                    gk = dict(input_ids=batch, attention_mask=torch.ones_like(batch), do_sample=False, use_cache=True,
                               min_new_tokens=args.new_tokens, max_new_tokens=args.new_tokens,
                               pad_token_id=tokenizer.eos_token_id)
                     if torch.cuda.is_available():

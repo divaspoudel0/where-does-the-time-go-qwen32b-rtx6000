@@ -19,6 +19,13 @@ How does single-GPU LLM inference time divide between prefill and decode, how do
 
 See `docs/METHODOLOGY.md`. Short version: CUDA-event timing with `torch.cuda.synchronize()`, peak-memory stats reset per trial, 3 warm-up (discarded) + 2-3 timed repeats (stated per table), bootstrap 95% CI not recomputed for the small repeat counts, OOM caught and recorded, resumable CSV writes, one process per experiment.
 
+## 3.5 Related work
+
+- Recasens et al., "Mind the Memory Gap: Unveiling GPU Bottlenecks in Large-Batch LLM Inference" (IEEE Cloud 2025) — large-batch LLM inference stays memory-bound (DRAM bandwidth), challenging the compute-bound assumption. Our measured decode latency being nearly flat with context is consistent with this; our data alone cannot confirm bandwidth saturation.
+- Siavashi et al., "Dissecting GPU Utilization for LLM Inference on Nvidia Hopper" — a single SM-utilization percentage hides fragment fill and occupancy; kernel-level, beyond our request-level scope.
+- Shewale et al., "PrefixBench-H100: Characterizing Prefix Reuse and Time-to-First-Token in H100 LLM Serving" — TTFT/prefix-reuse characterization; our synthetic random inputs have no shared prefixes, so prefix-reuse benefits are out of scope.
+- Jin et al., "LLMVisor: A Real-Time Latency Attribution Model for Multi-Tenant LLM Serving" — roofline-guided piecewise-linear latency attribution over FLOPs and memory I/O; our linear model is a simpler variant.
+
 ## 4. Results
 
 ### 4.1 Prefill vs prompt length (T1)
@@ -39,7 +46,7 @@ Decode ms per generated token (context = prompt + ~64): ~59-62 ms/token across a
 
 ### 4.2 Memory vs context length
 
-M0 = 61.03 GiB. KV per token (theoretical, fp16) = 320 KiB (2 * 64 layers * 8 KV heads * 128 head_dim * 2 bytes).
+M0 = 61.03 GiB. KV per token (theoretical, fp16) = 256 KiB (2 * 64 layers * 8 KV heads * 128 head_dim * 2 bytes).
 
 | Prompt length | Measured growth (MiB) | Theoretical KV (MiB) | Ratio |
 |---|---|---|---|
