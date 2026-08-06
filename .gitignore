@@ -1,14 +1,16 @@
-.venv/
+# Python
 __pycache__/
-*.pyc
-dev-ignore/
-report.md
-eval_bundle/
+*.py[cod]
 
-# Secrets
+# Test/cache
+.pytest_cache/
+
+# Local environments and credentials
+.venv/
 .env
 
-# Local setup
-CLAUDE.md
-wandb/
-.cache/
+# Model weights and large data must never be committed
+*.safetensors
+*.bin
+*.pt
+*.gguf

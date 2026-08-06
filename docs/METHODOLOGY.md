@@ -1,59 +1,40 @@
-# Methodology
+# Methodology — v2
 
-## Stack
-- Hugging Face Transformers with the model's native loading path.
-- `torch_dtype=bfloat16` (RTX Pro 6000 supports bf16; override with `TORCH_DTYPE`).
-- The reported run used the Transformers default attention implementation; no quantization was used in the reported results.
+## Harness
 
-## Model
-- `Qwen/Qwen2.5-32B-Instruct` (default; override with `MODEL_ID`).
-- Layer count, KV head count, head dim read from `config.json` at runtime for theoretical KV.
-
-## Inputs
-- Synthetic `input_ids` of exact length, sampled from the vocabulary with a fixed seed, excluding special tokens. Realized token count verified to equal requested length.
-- Content does not change compute for a dense transformer; random IDs are acceptable.
-
-## Decoding
-- Greedy (`do_sample=False`), `use_cache=True`.
-- Output length forced via `min_new_tokens == max_new_tokens`.
-
-## Prefill / decode separation
-- `T1` = time of `generate(max_new_tokens=1)` (prefill + one token).
-- `TN` = time of `generate(max_new_tokens=N)`.
-- Prefill reported as `T1`; decode per token = `(TN - T1) / (N - 1)`.
-- Cross-checked on >=3 prompt lengths with a manual forward loop (prefill forward + per-step decode with KV cache). Gap reported.
+The active package is `llmprof`. `scripts/run_all.sh` is the single entry point. Every measurement script writes one row per trial directly to `results/raw/` and includes git commit, model ID, dtype, attention implementation, library versions, and run ID.
 
 ## Timing
-- CUDA events with `torch.cuda.synchronize()` around timed regions. No async launches timed.
+
+- `llmprof.timing.warm_up` performs at least 3 untimed calls for each new shape.
+- `llmprof.timing.time_call` records CUDA events around the callable and calls `torch.cuda.synchronize()` before reading elapsed time.
+- CPU fallback uses `time.perf_counter()`.
+- Repeats are interleaved by repeat index across configurations.
+
+## Metrics
+
+- TTFT is `generate(max_new_tokens=1)` elapsed time.
+- ITL/TPOT is `(T_N - TTFT)/(N - 1)`.
+- Batch throughput is generated tokens divided by elapsed request time.
+- Exact KV bytes are computed from all key and value tensors in the returned cache object.
+- Residual bytes and allocator gap are defined in `docs/PREREG.md`; residual is not an activation measurement.
+
+## Environment and state
+
+`scripts/probe_env.py` records GPU name/edition, driver, CUDA versions, Python/library versions, and `nvidia-smi` memory. Each trial records SM clock, memory clock, temperature, power draw, throttle reasons, and other GPU processes through pynvml.
+
+## Statistics
+
+Medians, IQRs, min, and max are computed from all valid raw rows. Flagged rows above 3x the setting median are retained and shown in both all-trial and non-suspect summaries. No bootstrap confidence intervals are reported.
 
 ## Memory
-- `torch.cuda.reset_peak_memory_stats()` before each trial.
-- Record `max_memory_allocated`, `max_memory_reserved`, and pynvml used memory.
-- `M0` = allocated memory after model load, before any generation.
-- `KV growth = peak - M0`.
 
-## Theoretical KV
-- `2 * num_layers * num_key_value_heads * head_dim * bytes_per_element` per token.
+`M0` is allocated GPU memory after model load. For each prompt length the harness records prefill cache bytes and cache bytes after 8 decode steps, plus peak allocated and reserved memory. No kernel-level or hardware-counter attribution is claimed.
 
-## Repeats
-- 1 warm-up run discarded, then 5 timed repeats for the main latency and batch studies.
-- The OOM-boundary sweep used 1 warm-up and 3 timed repeats at each tested batch size; OOM rows are retained.
-- Memory settings were measured once each; no repeat-level CI is claimed for them.
-- Report median, min, max, IQR, and 95% bootstrap CI of median (10,000 resamples, fixed seed).
+## Model fitting
 
-## Isolation
-- Each experiment script runs in a fresh process; `gc.collect()` + `torch.cuda.empty_cache()` between settings.
-- The reported run set `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`.
+The latency model is fitted only on training prompt lengths; held-out prompt lengths and output lengths are measured after the fit is frozen. MAPE and maximum absolute percentage error are reported from the held-out CSV.
 
-## Resumability
-- One CSV row per trial appended immediately. On restart, completed (prompt_len, repeat, max_new_tokens) rows are skipped.
+## Reproduction
 
-## OOM handling
-- `torch.cuda.OutOfMemoryError` caught, recorded as `status=oom`, cache cleared, continue.
-
-## Batch study
-- Identical prompts, parallel sequences (not an IOL-style retry loop).
-- The OOM-boundary sweep reused the same harness with `BATCH_CSV_NAME=batch_limit.csv` and batch sizes 64/96/128.
-
-## Limitations
-- See `docs/LIMITATIONS.md`.
+Install dependencies from `requirements.txt`, then run `bash scripts/run_all.sh` on a CUDA host with the model already available or downloadable. Model weights are not stored in this repository.

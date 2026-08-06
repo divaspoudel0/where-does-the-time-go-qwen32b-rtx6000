@@ -1,21 +1,35 @@
 ﻿#!/bin/bash
-set -e
-export DRYRUN="${DRYRUN:-0}"
-export MODEL_ID="${MODEL_ID:-Qwen/Qwen2.5-32B-Instruct}"
-export TORCH_DTYPE="${TORCH_DTYPE:-bfloat16}"
-export REPEATS="${REPEATS:-5}"
-export WARMUP="${WARMUP:-1}"
-export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
-PYBIN=/tmp/uv-venv/bin/python
-[ -x "$PYBIN" ] || PYBIN=python
-mkdir -p results/env results/raw results/summary figures
-cd "$(dirname "$0")/.."
-$PYBIN -m src.env_report
-$PYBIN -m src.bench_latency --prompt-lens "128,256,512,1024,2048,4096" --repeats "$REPEATS" --warmup "$WARMUP" --decode-new-tokens 129
-CROSS_LENS="256,1024,2048" $PYBIN -m src.run_crosscheck
-$PYBIN -m src.bench_memory --prompt-lens "128,256,512,1024,2048,4096"
-$PYBIN -m src.bench_batch --prompt-lens "512,1024" --batch-sizes "1,2,4,8,16,32" --new-tokens 128 --repeats "$REPEATS" --warmup "$WARMUP"
-$PYBIN -m src.fit_latency_model
-$PYBIN -m src.summarize
-$PYBIN -m src.make_plots
-echo "ALL DONE"
+set -uo pipefail
+
+cd "$(dirname "$0")/.." || exit 1
+PYBIN="${PYBIN:-python}"
+RUN_ID="${RUN_ID:-v2-$(date -u +%Y%m%dT%H%M%SZ)}"
+export RUN_ID
+mkdir -p results/env results/raw results/summary results/logs figures
+LOG="results/logs/run_all.log"
+FAILURES="results/logs/failures.txt"
+: > "$FAILURES"
+
+run_phase() {
+  name="$1"
+  shift
+  echo "START $name $(date -u +%Y%m%dT%H%M%SZ)" | tee -a "$LOG"
+  if "$PYBIN" "$@" 2>&1 | tee -a "$LOG"; then
+    echo "OK $name" | tee -a "$LOG"
+  else
+    echo "FAIL $name" | tee -a "$LOG"
+    echo "$name" >> "$FAILURES"
+  fi
+}
+
+run_phase env_probe -m llmprof.env_probe
+run_phase latency -m llmprof.bench_latency
+run_phase memory -m llmprof.bench_memory
+run_phase batch -m llmprof.bench_batch
+run_phase latency_model -m llmprof.fit_latency_model
+run_phase crosscheck -m llmprof.bench_crosscheck
+run_phase input_robustness -m llmprof.input_robustness
+run_phase summarize -m llmprof.summarize
+run_phase figures figures/make_figures.py
+
+echo "DONE run_id=$RUN_ID failures=$(wc -l < "$FAILURES")" | tee -a "$LOG"

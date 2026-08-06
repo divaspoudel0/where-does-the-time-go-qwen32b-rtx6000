@@ -1,12 +1,12 @@
-﻿# Limitations
+# Limitations — v2
 
-- Hardware: single GPU (NVIDIA RTX Pro 6000 Blackwell, ~96 GB). No multi-GPU or other accelerator results.
-- Model: one model (`Qwen/Qwen2.5-32B-Instruct`, bf16). No quantized or other-model comparison.
-- Inputs: synthetic random `input_ids`; no shared prefixes, so prefix-reuse / TTFT benefits (e.g., PrefixBench-style) are out of scope.
-- Batching: identical prompts only; not representative of heterogeneous traffic or IOL-style retry loops.
-- Timing: request-level and phase-level, not kernel-level. The single profiler trace (Phase 6b) is a single-configuration illustration.
-- No quality measurements.
-- Thermal and shared-GPU variability not controlled.
-- Repeats: 5 timed for main latency/batch, 3 timed for the OOM sweep; memory settings have one observation each. OOM boundary sampled only at batch 64/96/128.
-- Measured memory growth is ~1.8-2.1x the theoretical KV line; activations vs allocator overhead not separated by these measurements.
-- Latency model: linear and quadratic prefill fits plus linear decode fit; prefill models extrapolate poorly to the held-out prompt-1024 case (see `results/summary/latency_model_eval.csv`). Estimated peak FLOPs are config-derived, not measured.
+- One model, one dtype, one GPU edition, and one attention implementation are measured by default.
+- Inputs are synthetic token IDs with exact lengths; real-text robustness is a separate small check.
+- Batch workloads use identical prompts, not heterogeneous traffic or a retry loop.
+- Timing is request-level, not kernel-level. No hardware counters are collected.
+- Exact KV bytes come from cache tensors; the residual after subtracting cache and `M0` from peak allocated memory is not a direct activation measurement.
+- Bandwidth and GEMM comparisons use published peak rates and derived bytes/FLOPs; they do not prove the bottleneck.
+- Held-out evaluation uses fixed prompt/output lengths and a simple linear/quadratic model.
+- Thermal, shared-GPU, and driver-scheduling variation are recorded per trial but not fully controlled.
+- OOM boundaries are sampled by bisection to within a factor of 4, not exhaustively.
+- No answer-quality or end-user SLO claims are made.
