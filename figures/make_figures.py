@@ -3,6 +3,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+import matplotlib.ticker as ticker
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,13 +42,15 @@ def latency_figure(field, ylabel, stem):
     if len(values) < 2:
         return
     xs = np.array(sorted(values), dtype=float)
-    runs = np.array([values[int(x)] for x in xs], dtype=float)
+    runs = np.array([values[int(x)] for x in xs], dtype=float).T
     use_style()
     fig, ax = figure(width=TEXT, ratio=0.62)
     line = band(ax, xs, runs, label=f"n={runs.shape[0]}")
-    ax.set_xlabel("Prompt length (tokens)")
-    ax.set_ylabel(ylabel)
+    ax.set_xscale("log")
     ax.set_xticks(xs)
+    ax.get_xaxis().set_major_formatter(ticker.ScalarFormatter())
+    ax.set_xlabel("Prompt length (tokens, log scale)")
+    ax.set_ylabel(ylabel)
     label_ends(ax, [line], ["measured"])
     save(fig, str(ROOT / "figures" / stem))
 
@@ -68,8 +71,8 @@ def batch_figure():
         medians = [np.median(grouped[(prompt_len, size)]) for size in sizes]
         lows = [min(grouped[(prompt_len, size)]) for size in sizes]
         highs = [max(grouped[(prompt_len, size)]) for size in sizes]
-        line = ax.errorbar(sizes, medians, yerr=[np.array(medians) - lows, highs - np.array(medians)],
-                           color=color, capsize=3, fmt="o")
+        line, = ax.plot(sizes, medians, marker="o", color=color)
+        ax.fill_between(sizes, lows, highs, color=color, alpha=0.18, linewidth=0)
         lines.append(line)
         labels.append(f"prompt {prompt_len}")
     ax.set_xlabel("Batch size (sequences)")
