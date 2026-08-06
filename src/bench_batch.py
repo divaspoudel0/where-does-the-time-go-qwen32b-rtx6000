@@ -12,7 +12,9 @@ from src import gpu, load_model, workloads
 
 def csv_path():
     dry = os.environ.get("DRYRUN", "0") == "1"
-    name = "DRYRUN_batch.csv" if dry else "batch.csv"
+    name = os.environ.get("BATCH_CSV_NAME")
+    if not name:
+        name = "DRYRUN_batch.csv" if dry else "batch.csv"
     return Path("results/raw") / name
 
 

@@ -36,7 +36,8 @@
 - `2 * num_layers * num_key_value_heads * head_dim * bytes_per_element` per token.
 
 ## Repeats
-- 1 warm-up run discarded, then 5 timed repeats for the reported latency and batch studies.
+- 1 warm-up run discarded, then 5 timed repeats for the main latency and batch studies.
+- The OOM-boundary sweep used 1 warm-up and 3 timed repeats at each tested batch size; OOM rows are retained.
 - Memory settings were measured once each; no repeat-level CI is claimed for them.
 - Report median, min, max, IQR, and 95% bootstrap CI of median (10,000 resamples, fixed seed).
 
@@ -52,6 +53,7 @@
 
 ## Batch study
 - Identical prompts, parallel sequences (not an IOL-style retry loop).
+- The OOM-boundary sweep reused the same harness with `BATCH_CSV_NAME=batch_limit.csv` and batch sizes 64/96/128.
 
 ## Limitations
 - See `docs/LIMITATIONS.md`.

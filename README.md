@@ -82,7 +82,20 @@ Median throughput and peak allocated memory from `results/summary/batch_summary.
 | 1024 | 16 | 169.4 | 68.20 |
 | 1024 | 32 | 247.4 | 75.37 |
 
-Throughput scales sub-linearly as batch grows; no OOM occurred at batch 32 (largest tested). Larger batches were not tested, so the maximum fitting batch is unknown.
+Throughput scales sub-linearly as batch grows; no OOM occurred at batch 32 in the main run.
+
+A separate OOM-boundary sweep tested batches 64/96/128 (`results/raw/batch_limit.csv`, 3 repeats each):
+
+| Prompt | Batch | Median throughput (gen tok/s) | Median peak allocated (GiB) | Status |
+|---|---|---|---|---|
+| 512 | 64 | 483.1 | 75.37 | ok |
+| 512 | 96 | 556.9 | 82.53 | ok |
+| 512 | 128 | 606.3 | 89.70 | ok |
+| 1024 | 64 | 313.5 | 89.70 | ok |
+| 1024 | 96 | — | — | oom |
+| 1024 | 128 | — | — | oom |
+
+The largest fitting batch among tested sizes is 128 at prompt 512 and 64 at prompt 1024; boundary sizes between 64 and 96 were not tested at prompt 1024.
 
 ![Batch 512](figures/batch_plen512.png)
 ![Batch 1024](figures/batch_plen1024.png)
@@ -123,7 +136,7 @@ Synthetic 6 requests: naive fixed 128 tokens = 45.7 s (over a 5 s budget); model
 
 ## 5. What this does not show
 
-- Single GPU type and one model (bf16 32B). Synthetic inputs; identical-prompt batching. Request-level timing; no kernel-level insight beyond the single-config trace. No quality measurements. Thermal/shared-GPU variability. Repeats: 5 timed for latency/batch, 1 observation per memory setting; no OOM boundary search.
+- Single GPU type and one model (bf16 32B). Synthetic inputs; identical-prompt batching. Request-level timing; no kernel-level insight beyond the single-config trace. No quality measurements. Thermal/shared-GPU variability. Repeats: 5 timed for main latency/batch, 3 timed for OOM sweep, 1 observation per memory setting; OOM boundary sampled only at the listed batch sizes.
 
 ## 6. Reproduce
 
@@ -142,7 +155,7 @@ Expected runtime: several hours of GPU time on RTX Pro 6000.
 ## 7. Raw data
 
 - `results/env/` environment report.
-- `results/raw/` per-trial CSVs.
-- `results/summary/` aggregated tables and model evaluation.
-- `results/logs/run_all.log` full console log from the reported run.
+- `results/raw/` per-trial CSVs, including `batch_limit.csv` from the OOM sweep.
+- `results/summary/` aggregated tables and model evaluation, including `batch_limit_summary.csv`.
+- `results/logs/run_all.log` and `results/logs/batch_limit.log` full console logs.
 - `figures/` plots.

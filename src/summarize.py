@@ -118,6 +118,23 @@ def main():
                               "median_peak_bytes": statistics.median(mems)})
     write_summary("batch_summary.csv", batch_rows,
                   ["prompt_len", "batch_size", "n", "median_throughput", "ci_lo", "ci_hi", "median_peak_bytes"])
+
+    limit_rows = read("batch_limit.csv")
+    limit_out = []
+    groups = sorted(set((r["prompt_len"], r["batch_size"]) for r in limit_rows),
+                    key=lambda x: (float(x[0]), int(x[1])))
+    for pl, bs in groups:
+        rows = [r for r in limit_rows if r["prompt_len"] == pl and r["batch_size"] == bs]
+        ok = [r for r in rows if r["status"] == "ok"]
+        oom = [r for r in rows if r["status"] == "oom"]
+        vals = [float(r["throughput_tok_s"]) for r in ok]
+        mems = [float(r["peak_allocated_bytes"]) for r in ok]
+        med = statistics.median(vals) if vals else None
+        limit_out.append({"prompt_len": pl, "batch_size": bs, "n_ok": len(ok), "n_oom": len(oom),
+                          "status": "oom" if oom and not ok else "ok",
+                          "median_throughput": med, "median_peak_bytes": statistics.median(mems) if mems else None})
+    write_summary("batch_limit_summary.csv", limit_out,
+                  ["prompt_len", "batch_size", "n_ok", "n_oom", "status", "median_throughput", "median_peak_bytes"])
     print("summaries written")
 
 
