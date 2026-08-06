@@ -73,7 +73,8 @@ def save(out_dir="results/env"):
     (Path(out_dir) / "env.json").write_text(json.dumps(info, indent=2, default=str))
     # nvidia-smi raw
     (Path(out_dir) / "nvidia_smi.txt").write_text(info["nvidia_smi"])
-    (Path(out_dir) / "nvidia_smi_query.txt").write_text(info["nvidia_smi_query"])
+    if "gpu_snapshot" in info:
+        (Path(out_dir) / "gpu_snapshot.json").write_text(json.dumps(info["gpu_snapshot"], indent=2))
     return info
 
 

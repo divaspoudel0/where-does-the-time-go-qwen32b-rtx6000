@@ -3,8 +3,7 @@
 ## Stack
 - Hugging Face Transformers with the model's native loading path.
 - `torch_dtype=bfloat16` (RTX Pro 6000 supports bf16; override with `TORCH_DTYPE`).
-- `attn_implementation="sdpa"` where supported.
-- AWQ 4-bit weights loaded via the model's quantization config.
+- The reported run used the Transformers default attention implementation; no quantization was used in the reported results.
 
 ## Model
 - `Qwen/Qwen2.5-32B-Instruct` (default; override with `MODEL_ID`).
@@ -37,11 +36,13 @@
 - `2 * num_layers * num_key_value_heads * head_dim * bytes_per_element` per token.
 
 ## Repeats
-- 3 warm-up runs discarded, then 2-3 timed repeats (runtime-limited; stated per table).
+- 1 warm-up run discarded, then 5 timed repeats for the reported latency and batch studies.
+- Memory settings were measured once each; no repeat-level CI is claimed for them.
 - Report median, min, max, IQR, and 95% bootstrap CI of median (10,000 resamples, fixed seed).
 
 ## Isolation
 - Each experiment script runs in a fresh process; `gc.collect()` + `torch.cuda.empty_cache()` between settings.
+- The reported run set `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`.
 
 ## Resumability
 - One CSV row per trial appended immediately. On restart, completed (prompt_len, repeat, max_new_tokens) rows are skipped.

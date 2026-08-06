@@ -1,1 +1,0 @@
-ERROR: Command 'nvidia-smi --query-gpu=name,driver_version,cuda_version,memory.total,memory.used,clocks.sm,clocks.mem,temperature.gpu,power.limit --format=csv' returned non-zero exit status 2.
