@@ -47,15 +47,15 @@ RUN_ID=my-run GIT_COMMIT=$(git rev-parse HEAD) bash scripts/run_all.sh
 python figures/make_figures.py
 ```
 
-`scripts/run_all.sh` writes raw CSVs, summaries, logs, and figures under `results/` and `figures/`. The published measurements use run ID `v2-20261129` and commit `c695d9a32f0532fa6f568ac6c975e08057c5d6fb`.
+`scripts/run_all.sh` writes raw CSVs, summaries, logs, and figures under `results/` and `figures/`. The published measurements use run ID `v2-20261129` and release tag `v2.0.0`.
 
 ## How to cite
 
-Cite the exact commit and the run ID: the numbers are versioned with the code and CSVs.
+Cite the release tag and the run ID: the numbers are versioned with the code and CSVs.
 
 Plain text:
 
-> Poudel, Divas. *Where Does the Time Go? Profiling Qwen2.5-32B Inference on NVIDIA RTX PRO 6000 Blackwell Server Edition.* Commit `c695d9a32f0532fa6f568ac6c975e08057c5d6fb`, 2026. https://github.com/divaspoudel0/where-does-the-time-go-qwen32b-rtx6000/tree/c695d9a32f0532fa6f568ac6c975e08057c5d6fb
+> Poudel, Divas. *Where Does the Time Go? Profiling Qwen2.5-32B Inference on NVIDIA RTX PRO 6000 Blackwell Server Edition.* Release `v2.0.0`, 2026. https://github.com/divaspoudel0/where-does-the-time-go-qwen32b-rtx6000/tree/v2.0.0
 
 BibTeX:
 
@@ -64,8 +64,8 @@ BibTeX:
   author       = {Poudel, Divas},
   title        = {Where Does the Time Go? Profiling Qwen2.5-32B Inference on NVIDIA RTX PRO 6000 Blackwell Server Edition},
   year         = {2026},
-  howpublished = {\url{https://github.com/divaspoudel0/where-does-the-time-go-qwen32b-rtx6000/tree/c695d9a32f0532fa6f568ac6c975e08057c5d6fb}},
-  note         = {Commit c695d9a32f0532fa6f568ac6c975e08057c5d6fb; run v2-20261129}
+  howpublished = {\url{https://github.com/divaspoudel0/where-does-the-time-go-qwen32b-rtx6000/tree/v2.0.0}},
+  note         = {Release v2.0.0; run v2-20261129}
 }
 ```
 
