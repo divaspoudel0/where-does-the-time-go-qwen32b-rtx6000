@@ -182,8 +182,8 @@ def sft_data_generator_bos_bestfit(split, buffer_size=100):
     BOS-aligned dataloader for SFT with bestfit-pad packing.
 
     Each row in the batch starts with BOS (beginning of a conversation).
-    Conversations are packed using best-fit algorithm. When no conversation fits,
-    the row is padded (instead of cropping) to ensure no tokens are ever discarded.
+    Conversations are packed using best-fit algorithm. Conversations longer than
+    a row are skipped; remaining row space is padded instead of cropping.
     Padding positions have targets masked with -1 (ignore_index for cross-entropy).
     """
     global last_step, approx_progress, current_epoch
@@ -206,7 +206,8 @@ def sft_data_generator_bos_bestfit(split, buffer_size=100):
         while len(conv_buffer) < buffer_size:
             conversation = dataset[cursor]
             ids, mask = tokenizer.render_conversation(conversation)
-            conv_buffer.append((ids, mask))
+            if len(ids) <= row_capacity:
+                conv_buffer.append((ids, mask))
             cursor += ddp_world_size
             if cursor >= dataset_size:
                 cursor = cursor % dataset_size
@@ -259,6 +260,10 @@ def sft_data_generator_bos_bestfit(split, buffer_size=100):
                 row_lengths.append(row_capacity)
             rows.append(row[:row_capacity])
             mask_rows.append(mask_row[:row_capacity])
+
+        if not any(any(mask_row[1:]) for mask_row in mask_rows):
+            print0("Skipping SFT batch with no supervised targets")
+            continue
 
         # Stopping condition to respect num_iterations, if given
         it += 1

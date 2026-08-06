@@ -5,6 +5,19 @@ Intended to be run single GPU only atm:
 python -m scripts.chat_cli
 """
 import argparse
+import os
+from pathlib import Path
+import sys
+
+repo_root = Path(__file__).resolve().parents[1]
+if "NANOCHAT_BASE_DIR" not in os.environ:
+    os.environ["NANOCHAT_BASE_DIR"] = str(repo_root / ".cache" / "nanochat")
+
+venv_dir = repo_root / ".venv"
+venv_python = venv_dir / "bin" / "python"
+if venv_python.is_file() and Path(sys.prefix).resolve() != venv_dir.resolve():
+    os.execv(str(venv_python), [str(venv_python), "-m", "scripts.chat_cli", *sys.argv[1:]])
+
 import torch
 from nanochat.common import compute_init, autodetect_device_type
 from nanochat.engine import Engine
