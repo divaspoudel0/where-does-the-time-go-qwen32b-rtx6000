@@ -1,3 +1,4 @@
+import os
 import platform
 import subprocess
 
@@ -9,6 +10,9 @@ from . import config
 
 
 def git_commit():
+    env_commit = os.environ.get("GIT_COMMIT")
+    if env_commit:
+        return env_commit
     try:
         return subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=str(config.ROOT), text=True
