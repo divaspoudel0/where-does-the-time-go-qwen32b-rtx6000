@@ -1,0 +1,8 @@
+﻿# Tested locally (CPU-only) for harness validation; molab/CUDA runs may differ.
+torch==2.12.1
+transformers==5.24.1
+accelerate==1.16.0
+pynvml==13.0.1
+matplotlib==3.8.4
+pandas==2.2.2
+numpy==1.26.4
