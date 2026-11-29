@@ -1,19 +1,0 @@
-/usr/local/lib/python3.13/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
-  import pynvml  # type: ignore[import]
-[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
-Loading weights:   0%|          | 0/771 [00:00<?, ?it/s]Loading weights:  47%|████▋     | 363/771 [00:00<00:00, 3620.40it/s]Loading weights: 100%|██████████| 771/771 [00:00<00:00, 5713.94it/s]
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-batch plen=512 bs=64 rep=0 thr=483.5
-batch plen=512 bs=64 rep=1 thr=483.1
-batch plen=512 bs=64 rep=2 thr=482.6
-batch plen=512 bs=96 rep=0 thr=556.9
-batch plen=512 bs=96 rep=1 thr=556.9
-batch plen=512 bs=96 rep=2 thr=557.1
-batch plen=512 bs=128 rep=0 thr=606.3
-batch plen=512 bs=128 rep=1 thr=606.1
-batch plen=512 bs=128 rep=2 thr=606.3
-batch plen=1024 bs=64 rep=0 thr=313.5
-batch plen=1024 bs=64 rep=1 thr=313.5
-batch plen=1024 bs=64 rep=2 thr=313.6
-batch plen=1024 bs=96 OOM
-batch plen=1024 bs=128 OOM
