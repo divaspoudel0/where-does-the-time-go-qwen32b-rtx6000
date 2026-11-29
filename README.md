@@ -30,7 +30,6 @@ The full interpretation, audit table, failures, and supported conclusions are in
 - `docs/METHODOLOGY.md`: timing, memory, and statistics definitions.
 - `docs/LIMITATIONS.md`: scope and interpretation limits.
 - `RUNLOG.md`: execution history, repairs, and deviations.
-- `archive_v1/`: superseded code and evidence from the previous study.
 
 ## Protocol and provenance
 
@@ -64,8 +63,7 @@ BibTeX:
   author       = {Poudel, Divas},
   title        = {Where Does the Time Go? Profiling Qwen2.5-32B Inference on NVIDIA RTX PRO 6000 Blackwell Server Edition},
   year         = {2026},
-  howpublished = {\url{https://github.com/divaspoudel0/where-does-the-time-go-qwen32b-rtx6000/tree/v2.0.0}},
-  note         = {Release v2.0.0; run v2-20261129}
+  howpublished = {\url{https://github.com/divaspoudel0/where-does-the-time-go-qwen32b-rtx6000/tree/v2.0.0}}
 }
 ```
 
